@@ -176,13 +176,43 @@ def inline(text: str) -> str:
     )
     text = re.sub(
         r"\[([^\]]+)\]\(([^)]+)\)",
-        lambda m: f'<a href="{m.group(2)}">{m.group(1)}</a>',
+        lambda m: f'<a href="{resolve_link(m.group(2))}">{m.group(1)}</a>',
         text,
     )
     text = re.sub(r"`([^`]+)`", lambda m: f"<code>{m.group(1)}</code>", text)
     text = re.sub(r"\*\*([^*]+)\*\*", lambda m: f"<strong>{m.group(1)}</strong>", text)
     text = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", lambda m: f"<em>{m.group(1)}</em>", text)
     return text
+
+
+REPO_BLOB = "https://github.com/ssinder/ampml/blob/main/"
+REPO_TREE = "https://github.com/ssinder/ampml/tree/main/"
+
+
+def resolve_link(target: str) -> str:
+    """Point a repository-relative link at GitHub instead of the local site.
+
+    The README is rendered as the site index, and it links to files that
+    live in the repository (notebooks/, src/, results/, LICENSE, ...).
+    Those paths do not exist inside the built site, so leaving them as-is
+    produces 404s -- every one of them a link that *looks* fine in the
+    markup and dies when clicked.
+
+    Anchors stay local, absolute URLs stay untouched, and paths that are
+    real site pages (the generated *.html documents) keep working.
+    """
+    if target.startswith(("#", "http://", "https://", "mailto:")):
+        return target
+    if not target.startswith(("./", "../")) and "/" not in target and not target.endswith(".html"):
+        # A bare filename such as LICENSE or CONTRIBUTING.md
+        return REPO_BLOB + target
+    path = target.lstrip("./")
+    if path.endswith((".md", ".json", ".ipynb", ".py", ".yml", ".yaml", ".csv")):
+        return REPO_BLOB + path
+    if path.endswith((".html", ".png", ".svg", ".gif", ".jpg")):
+        return path
+    # A directory reference such as ampmodel/ -> the tree view on GitHub
+    return REPO_TREE + path
 
 
 def page(title: str, body: str, nav: str, description: str = "") -> str:
