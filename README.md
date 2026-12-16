@@ -10,6 +10,7 @@
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue.svg)](https://www.python.org/)
 [![Cite this repository](https://img.shields.io/badge/Cite-this%20repo-185D8C.svg)](https://github.com/ssinder/ampml)
 [![Colab](https://img.shields.io/badge/Colab-Fast_Start-orange.svg)](https://colab.research.google.com/github/ssinder/ampml/blob/main/notebooks/quickstart.ipynb)
+[![Docs](https://img.shields.io/badge/Docs-Read%20the%20technical%20report-blue.svg)](https://ssinder.github.io/ampml/)
 
 </div>
 
@@ -38,6 +39,7 @@ distribution bias that dominates this field.
 ## Table of contents
 
 - [What makes this different](#what-makes-this-different)
+- [Documentation](#documentation)
 - [Results](#results)
 - [Quick start](#quick-start)
 - [Command line interface](#command-line-interface)
@@ -74,6 +76,19 @@ Two claims we make deliberately, and only these two:
 We do **not** claim state-of-the-art accuracy, and we do not claim this is the
 first AMP classifier. Our benchmark accuracy is **0.8646**; several published
 methods report higher numbers under protocols we cannot verify.
+
+---
+
+## Documentation
+
+The full documentation site is published at
+**[ssinder.github.io/ampml](https://ssinder.github.io/ampml/)**.
+
+| Page | What it covers |
+|---|---|
+| [Technical report](https://ssinder.github.io/ampml/TECHNICAL_REPORT.html) | Model, features, protocol, and every result in full |
+| [Reproducibility](https://ssinder.github.io/ampml/REPRODUCIBILITY.html) | How to reproduce every number from a clean checkout |
+| [Third-party verification](https://ssinder.github.io/ampml/THIRD_PARTY_VERIFICATION.html) | Independent checks of the reported results |
 
 ---
 

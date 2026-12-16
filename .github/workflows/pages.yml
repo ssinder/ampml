@@ -6,7 +6,22 @@ on:
     paths:
       - "docs/**"
       - "figures/**"
+      - "scripts/build_docs_site.py"
       - ".github/workflows/pages.yml"
+  # ★ 手动触发是「兜底」，不是装饰。
+  #
+  # ★ 为什么必须有：这套 workflow 从 2026-10-22 建好之后**一次都没跑过**。
+  #   原因是上面 `paths:` 只匹配 docs/**、figures/**、pages.yml 三条路径，
+  #   而这三条路径在整个仓库历史里只被同一个提交改过 —— 那是一个
+  #   **0 parent 的根提交**（仓库第一次推送）。
+  #   → GitHub Actions 只对提交创建**之后**的新 push 触发 workflow，
+  #     根提交自身不会触发它自己。
+  #   → 之后的 14 个提交只动了 .gitignore、模型代码、CI 配置，
+  #     一条都没落进这三条路径 → 触发条件永远不成立。
+  #
+  # ★ 所以：路径过滤是「优化」（避免无关提交浪费 runner），
+  #   workflow_dispatch 才是「可用性保证」——
+  #   当路径过滤因为任何原因失效时，至少还能手动救回来。
   workflow_dispatch:
 
 permissions:

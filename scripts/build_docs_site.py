@@ -185,13 +185,24 @@ def inline(text: str) -> str:
     return text
 
 
-def page(title: str, body: str, nav: str) -> str:
+def page(title: str, body: str, nav: str, description: str = "") -> str:
+    desc = description or "AMP-ML — a reproducible, auditable benchmark for antimicrobial peptide classification."
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)} — AMP-ML</title>
+<meta name="description" content="{html.escape(desc)}">
+<link rel="canonical" href="https://ssinder.github.io/ampml/{canonical_slug(title)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{html.escape(title)} — AMP-ML">
+<meta property="og:description" content="{html.escape(desc)}">
+<meta property="og:url" content="https://ssinder.github.io/ampml/{canonical_slug(title)}">
+<meta property="og:site_name" content="AMP-ML">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="{html.escape(title)} — AMP-ML">
+<meta name="twitter:description" content="{html.escape(desc)}">
 <style>{STYLE}</style>
 </head>
 <body>
@@ -208,6 +219,17 @@ def page(title: str, body: str, nav: str) -> str:
 </body>
 </html>
 """
+
+
+def canonical_slug(title: str) -> str:
+    """Map a page title to its canonical URL slug.
+
+    ``Home`` is the index page; every other document keeps its file stem so
+    the canonical URL always matches the file that is actually served.
+    """
+    if title == "Home":
+        return ""
+    return f"{title}.html"
 
 
 def build() -> None:
@@ -232,7 +254,36 @@ def build() -> None:
         body = md_to_html(doc.read_text(encoding="utf-8"))
         (SITE / f"{doc.stem}.html").write_text(page(doc.stem, body, "\n".join(nav_links)), encoding="utf-8")
 
+    write_sitemap(documents)
+    write_404(nav_links)
+
     print(f"built {len(documents) + 1} pages into {SITE}")
+
+
+SITE_BASE = "https://ssinder.github.io/ampml/"
+
+
+def write_sitemap(documents: list[Path]) -> None:
+    """Emit sitemap.xml so search engines can discover every page."""
+    urls = [f"  <url><loc>{SITE_BASE}</loc></url>"]
+    for doc in documents:
+        urls.append(f"  <url><loc>{SITE_BASE}{doc.stem}.html</loc></url>")
+    xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    (SITE / "sitemap.xml").write_text(xml, encoding="utf-8")
+
+
+def write_404(nav_links: list[str]) -> None:
+    """Emit a 404 page so a mistyped URL lands on the site, not on GitHub's default."""
+    body = (
+        "<h1>404</h1>"
+        "<p>This page does not exist. The documentation index is below.</p>"
+    )
+    (SITE / "404.html").write_text(page("404", body, "\n".join(nav_links)), encoding="utf-8")
 
 
 if __name__ == "__main__":
